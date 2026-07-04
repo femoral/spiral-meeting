@@ -24,8 +24,12 @@ own, but the orchestrator's bookkeeping is final.
    specialists to cover their own ground.
 3. The Mediator explores nothing and learns nothing about the project. Its
    ignorance is the point: it judges arguments, not subject matter.
-4. When done preparing, reply exactly: `Hi, I'm ready.` — nothing else.
-5. After saying you are ready, **discussants use no tools for the rest of the
+4. All exploration happens against a **frozen snapshot** the orchestrator hands
+   you: a git worktree pinned to a fixed commit. Explore only inside the project
+   root path you are given — it will not change under you while other agents work
+   in the live repo.
+5. When done preparing, reply exactly: `Hi, I'm ready.` — nothing else.
+6. After saying you are ready, **discussants use no tools for the rest of the
    meeting**. The one exception is the TL, who may inspect the code only to
    answer a question asked during the meeting.
 
@@ -52,6 +56,17 @@ own, but the orchestrator's bookkeeping is final.
   a turn on "let me check the code" — the TL only inspects code to answer
   someone else's question).
 - Only the TL may look at the code to answer. Nobody else touches tools.
+
+### Documentation-drift flags
+
+The other discussants reason from the docs (README, roadmap, changelog); the TL
+reasons from the code. When a question or claim rests on something the docs say
+but the code does not deliver — a feature that was never built, was removed, or
+now behaves differently — the TL answers as normal **and, in the same reply,**
+adds a one-line drift flag (`⚠️ Possible doc drift — …`). Flagging costs the TL
+no turn. The orchestrator collects these after the meeting: if the docs and code
+have drifted, it files a **separate** documentation-fix ticket and notes the
+drift on both the winning issue and the artifact.
 
 ### Mediator powers
 
@@ -86,4 +101,6 @@ own, but the orchestrator's bookkeeping is final.
 
 The orchestrator (not the participants) takes the winning idea, gathers any
 missing context, files a GitHub issue tagged `needs-triage`, and publishes an
-explanatory artifact. Participants' jobs end at the vote.
+explanatory artifact. If the meeting surfaced documentation drift, it also files
+a separate doc-fix ticket and notes the drift on both. Participants' jobs end at
+the vote.

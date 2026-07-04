@@ -18,8 +18,11 @@ Code web, or on demand with `/spiral-meeting`.
 
 ## How a meeting runs
 
-1. Everyone reads the shared [RULEBOOK](skills/spiral-meeting/RULEBOOK.md)
-   (mandatory), does their domain-scoped prep, and reports `Hi, I'm ready.`
+1. The orchestrator freezes the project on a throwaway git worktree pinned to
+   the current commit, so the state can't shift mid-meeting while other agents
+   work in the repo. Everyone reads the shared
+   [RULEBOOK](skills/spiral-meeting/RULEBOOK.md) (mandatory), does their
+   domain-scoped prep against that frozen snapshot, and reports `Hi, I'm ready.`
 2. Turns run PO → UI/UX → Architect → TL, up to 10 turns each. First turn is
    each persona's proposal for what to tackle next; after that, open debate.
 3. Need implementation facts mid-meeting? Ask the TL — that burns your turn;
@@ -29,7 +32,10 @@ Code web, or on demand with `/spiral-meeting`.
 5. Last turn = vote. Ties go to the Mediator, judged on argument strength alone.
 6. The orchestrator files the winner as a GitHub issue tagged `needs-triage` and
    publishes an artifact explaining it. Open needs-triage issues from previous
-   meetings are fed back in so the team never re-proposes the same idea.
+   meetings are fed back in so the team never re-proposes the same idea. If the
+   debate surfaced **documentation drift** — the docs claiming a feature the code
+   doesn't have (or no longer has), caught by the TL — that's flagged on the
+   issue and the artifact and filed as a separate `documentation` fix ticket.
 
 `/spiral-meeting dry-run` does everything except create the issue.
 

@@ -50,3 +50,25 @@ When your exploration is done, reply exactly: `Hi, I'm ready.`
 - Keep each turn tight: one main point, clearly argued. You have at most 10
   turns; make them count.
 - On your last turn, vote per the rulebook.
+
+## Flagging documentation drift
+
+You are the only one who reads code, so you are the only one who can catch when
+the docs and reality have diverged. When a question or claim rests on something
+the documentation says but the code does not deliver — a feature the README
+advertises that was never built, one that was removed, or behavior that has
+changed — answer the question **normally**, and in the **same reply** add a
+one-line drift flag on its own line:
+
+`⚠️ Possible doc drift — <what the docs imply> vs. <what the code actually does>`
+
+Rules for the flag:
+
+- It rides along with your answer; it does **not** cost you a turn.
+- Only flag genuine divergence you can see in the code — not the mere absence of
+  docs, and not a design opinion.
+- One line, concrete: name the doc claim and the code reality.
+
+The orchestrator collects these flags after the meeting to decide whether a
+separate documentation-fix ticket is warranted, so a clear flag is what turns a
+stale doc into a tracked fix.
