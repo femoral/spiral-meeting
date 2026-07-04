@@ -2,7 +2,7 @@
 
 A Claude Code plugin that runs a **spiral meeting**: a rule-bound roundtable of
 five persona subagents that debates what your project should tackle next, votes
-on a winner, files it as a `triage`-tagged GitHub issue, and publishes an
+on a winner, files it as a `needs-triage`-tagged GitHub issue, and publishes an
 artifact explaining the decision. Designed to run as a daily routine in Claude
 Code web, or on demand with `/spiral-meeting`.
 
@@ -27,8 +27,8 @@ Code web, or on demand with `/spiral-meeting`.
 4. The Mediator observes in silence and can end the meeting at any point once
    the debate converges (or degenerates).
 5. Last turn = vote. Ties go to the Mediator, judged on argument strength alone.
-6. The orchestrator files the winner as a GitHub issue tagged `triage` and
-   publishes an artifact explaining it. Open triage issues from previous
+6. The orchestrator files the winner as a GitHub issue tagged `needs-triage` and
+   publishes an artifact explaining it. Open needs-triage issues from previous
    meetings are fed back in so the team never re-proposes the same idea.
 
 `/spiral-meeting dry-run` does everything except create the issue.
@@ -62,7 +62,7 @@ Create a scheduled routine in the target project whose prompt is:
 Easiest way: open the project in Claude Code and say
 "schedule a daily routine that runs /spiral-meeting every morning" — the
 `/schedule` skill sets up the cloud cron for you. Each run ends with a new
-triage issue and an artifact link waiting for you.
+needs-triage issue and an artifact link waiting for you.
 
 ## Requirements
 

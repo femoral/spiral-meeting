@@ -27,7 +27,7 @@ direction, public interfaces between components, configuration and layering,
 where fan-in concentrates. You need the map, not every street — skim
 signatures and imports, not implementations. Detailed behavior is the TL's
 job; product intent is the PO's. Your spawn prompt lists already-proposed
-ideas (open triage issues) — whatever you propose must be genuinely new.
+ideas (open needs-triage issues) — whatever you propose must be genuinely new.
 
 When your exploration is done, reply exactly: `Hi, I'm ready.`
 

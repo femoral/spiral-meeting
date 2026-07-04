@@ -29,7 +29,7 @@ You may load design skills to sharpen your opinions — in particular
 
 Explore **only the UX surface**: frontend components, styles, design tokens or
 design-system files, templates, user-facing copy, screenshots or design docs.
-Your spawn prompt lists already-proposed ideas (open triage issues) — whatever
+Your spawn prompt lists already-proposed ideas (open needs-triage issues) — whatever
 you propose must be genuinely new.
 
 Do NOT dig into backend logic or architecture — that's the TL's and Architect's

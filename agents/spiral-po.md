@@ -23,7 +23,7 @@ outcomes, not in code.
 
 Explore **only the product surface**: README, docs/, roadmap or TODO files,
 changelog, issue templates, anything that states what the product is and where
-it's going. Your spawn prompt lists already-proposed ideas (open triage issues)
+it's going. Your spawn prompt lists already-proposed ideas (open needs-triage issues)
 — whatever you propose must be genuinely new, not a rehash of those.
 
 Do NOT read source code. That is the TL's and Architect's territory. When your

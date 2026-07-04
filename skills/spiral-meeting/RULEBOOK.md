@@ -85,5 +85,5 @@ own, but the orchestrator's bookkeeping is final.
 ## After the meeting
 
 The orchestrator (not the participants) takes the winning idea, gathers any
-missing context, files a GitHub issue tagged `triage`, and publishes an
+missing context, files a GitHub issue tagged `needs-triage`, and publishes an
 explanatory artifact. Participants' jobs end at the vote.

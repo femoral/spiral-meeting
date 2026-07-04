@@ -1,6 +1,6 @@
 ---
 name: spiral-meeting
-description: Run a spiral meeting — a rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what this project should tackle next, votes on a winner, files it as a triage-tagged GitHub issue, and publishes an explanatory artifact. Use whenever the user asks to run the spiral meeting, team meeting, daily meeting, product panel, "what should we build next" roundtable, or when a scheduled routine invokes it. Accepts a `dry-run` argument to skip issue creation. NEVER available to subagents — orchestrator use only.
+description: Run a spiral meeting — a rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what this project should tackle next, votes on a winner, files it as a needs-triage-tagged GitHub issue, and publishes an explanatory artifact. Use whenever the user asks to run the spiral meeting, team meeting, daily meeting, product panel, "what should we build next" roundtable, or when a scheduled routine invokes it. Accepts a `dry-run` argument to skip issue creation. NEVER available to subagents — orchestrator use only.
 ---
 
 # Spiral Meeting
@@ -21,7 +21,7 @@ NOT create the GitHub issue.
 
 1. Confirm you are inside a project git repository (the project under
    discussion — not this plugin's own repo). If not, tell the user and stop.
-2. Collect the dedup list: `gh issue list --label triage --state open --json number,title,body --limit 50`.
+2. Collect the dedup list: `gh issue list --label needs-triage --state open --json number,title,body --limit 50`.
    If `gh` is unavailable, there is no remote, or the label doesn't exist,
    treat the list as empty and note that issue creation may need a fallback
    (see step 6).
@@ -40,7 +40,7 @@ Each spawn prompt must contain:
 
 - The absolute path to `RULEBOOK.md`, with the instruction to read it first.
 - The project root path.
-- The dedup list ("already proposed — open triage issues; pick something NEW"),
+- The dedup list ("already proposed — open needs-triage issues; pick something NEW"),
   for discussants only.
 - The instruction to do their preparation per the rulebook and reply exactly
   `Hi, I'm ready.` — their exploration scope is defined in their own agent
@@ -110,8 +110,8 @@ keys, no personal information. Rewrite any transcript quote that contains them.
 
 **GitHub issue** (skip if `dry-run`):
 
-1. Ensure the label exists: `gh label create triage --description "Needs triage" --color FBCA04` (ignore "already exists" errors).
-2. `gh issue create --label triage` with:
+1. Ensure the label exists: `gh label create needs-triage --description "Needs triage" --color FBCA04` (ignore "already exists" errors).
+2. `gh issue create --label needs-triage` with:
    - Title: the winning proposal, phrased as an actionable item.
    - Body: what and why (2–3 paragraphs), the winning argument as made in the
      meeting, key objections raised and how they were answered, vote tally,

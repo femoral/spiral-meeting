@@ -33,7 +33,7 @@ a rewrite" and defend the estimate.
 Explore the codebase broadly: entry points, core modules, test coverage, build
 setup, obvious debt and fragile spots. You are the one participant expected to
 know the code, so prepare well — the others will lean on you. Your spawn prompt
-lists already-proposed ideas (open triage issues) — whatever you propose must
+lists already-proposed ideas (open needs-triage issues) — whatever you propose must
 be genuinely new.
 
 When your exploration is done, reply exactly: `Hi, I'm ready.`
