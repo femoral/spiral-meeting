@@ -1,6 +1,7 @@
 ---
 name: spiral-meeting
-description: Run a spiral meeting — a rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what this project should tackle next, votes on a winner, files it as a needs-triage-tagged GitHub issue, and publishes an explanatory artifact. Use whenever the user asks to run the spiral meeting, team meeting, daily meeting, product panel, "what should we build next" roundtable, or when a scheduled routine invokes it. Accepts a `dry-run` argument to skip issue creation. NEVER available to subagents — orchestrator use only.
+description: Run a spiral meeting — a rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what this project should tackle next, votes on a winner, files it as a needs-triage-tagged GitHub issue, and publishes an explanatory artifact. Invoke via `/spiral-meeting` or when a scheduled routine runs it. Accepts a `dry-run` argument to skip issue creation. NEVER available to subagents — orchestrator use only.
+disable-model-invocation: true
 ---
 
 # Spiral Meeting
