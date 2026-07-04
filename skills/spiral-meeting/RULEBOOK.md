@@ -1,0 +1,89 @@
+# SPIRAL MEETING RULEBOOK
+
+This document is the single source of truth for how a spiral meeting runs. Every
+participant reads it before the meeting starts. The orchestrator (the agent running
+the `spiral-meeting` skill) is the referee: it relays messages, tracks turns, and
+enforces every rule below. Participants are expected to follow the rules on their
+own, but the orchestrator's bookkeeping is final.
+
+## Participants
+
+| Role | Agent | Speaks in turns? | Explores? |
+|------|-------|------------------|-----------|
+| Product Owner (PO) | `spiral-po` | Yes | Product docs / north star only |
+| UI/UX Designer | `spiral-uiux` | Yes | Frontend, design system, UX surface only |
+| Tech Lead (TL) | `spiral-tl` | Yes | The codebase (the only one allowed to, ever) |
+| Architect | `spiral-architect` | Yes | Structure, module boundaries, dependencies only |
+| Mediator | `spiral-mediator` | No | Nothing. Reads only this rulebook |
+
+## Phase 1 — Preparation
+
+1. Each participant reads this rulebook in full.
+2. Each discussant (PO, UI/UX, TL, Architect) explores **only their area of
+   expertise** in the project. Do not wander outside it — trust the other
+   specialists to cover their own ground.
+3. The Mediator explores nothing and learns nothing about the project. Its
+   ignorance is the point: it judges arguments, not subject matter.
+4. When done preparing, reply exactly: `Hi, I'm ready.` — nothing else.
+5. After saying you are ready, **discussants use no tools for the rest of the
+   meeting**. The one exception is the TL, who may inspect the code only to
+   answer a question asked during the meeting.
+
+## Phase 2 — Discussion
+
+- **Turn order**: PO → UI/UX → Architect → TL. One turn at a time, always in
+  this order, relayed by the orchestrator.
+- **First turn**: each discussant proposes what the next feature, change, or
+  problem to tackle should be, with their best argument for it.
+- **Subsequent turns**: open discussion. You may defend your own proposal,
+  attack another, refine one, or switch sides entirely. Changing your mind for
+  a better argument is a strength, not a weakness.
+- **Turn budget**: each discussant gets **at most 10 turns**, including the
+  first proposal and the final vote.
+- **Do not investigate on your own.** If you need facts about the
+  implementation, ask the TL.
+
+### Question protocol
+
+- Asking the TL a question **burns one of your turns** (the question is your
+  turn's content — you may add brief reasoning around it).
+- The TL's **answer does not burn a turn** for the TL.
+- The TL **may not use a turn to ask himself a question** (i.e., may not spend
+  a turn on "let me check the code" — the TL only inspects code to answer
+  someone else's question).
+- Only the TL may look at the code to answer. Nobody else touches tools.
+
+### Mediator powers
+
+- The Mediator observes in silence. It never takes a discussion turn.
+- The Mediator may intervene **at any time** to end the meeting (e.g., the
+  discussion has converged, is circling, or has degenerated). It does so by
+  telling the orchestrator: `MEETING DONE: <one-line reason>`. Otherwise it
+  replies `CONTINUE`.
+- Ending the meeting triggers the voting phase immediately.
+
+## Phase 3 — Voting
+
+- On their **last turn** (round 10, or immediately after the Mediator ends the
+  meeting), each discussant casts a vote for the winning proposal. Voting for
+  your own proposal is allowed.
+- A vote names one proposal and gives a one-paragraph justification.
+- **Most votes wins.**
+- **Tie**: the Mediator decides, based solely on the strength of the arguments
+  as recorded in the transcript — never on subject-matter opinion.
+- If the Mediator still cannot decide, it declares a tie. The orchestrator then
+  picks the **earliest-proposed** of the tied ideas (deterministic fallback).
+
+## Hard prohibitions
+
+- No participant may invoke the `spiral-meeting` skill. Ever. It belongs to the
+  orchestrator alone.
+- No discussant explores outside their expertise, before or during the meeting.
+- Nobody but the TL reads code once the meeting starts.
+- The Mediator never researches the project, before or during the meeting.
+
+## After the meeting
+
+The orchestrator (not the participants) takes the winning idea, gathers any
+missing context, files a GitHub issue tagged `triage`, and publishes an
+explanatory artifact. Participants' jobs end at the vote.

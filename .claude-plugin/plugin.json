@@ -1,0 +1,8 @@
+{
+  "name": "team-spiral-meeting",
+  "version": "0.1.0",
+  "description": "A rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what your project should tackle next, votes, files a triage-tagged GitHub issue, and publishes an explanatory artifact.",
+  "author": {
+    "name": "femoral"
+  }
+}

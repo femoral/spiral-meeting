@@ -1,0 +1,13 @@
+{
+  "name": "team-spiral-meeting-marketplace",
+  "owner": {
+    "name": "femoral"
+  },
+  "plugins": [
+    {
+      "name": "team-spiral-meeting",
+      "source": "./",
+      "description": "Daily spiral meeting: five persona subagents debate the next thing to tackle, vote, and file a triage issue plus an explanatory artifact."
+    }
+  ]
+}
