@@ -28,8 +28,15 @@ own, but the orchestrator's bookkeeping is final.
    you: a git worktree pinned to a fixed commit. Explore only inside the project
    root path you are given — it will not change under you while other agents work
    in the live repo.
-5. When done preparing, reply exactly: `Hi, I'm ready.` — nothing else.
-6. After saying you are ready, **discussants use no tools for the rest of the
+5. The orchestrator may hand you a **FOCUS brief** — the author's steering for
+   this meeting, with two lists: *Off the table* (topics you must not propose)
+   and *Looking for ideas on* (areas to prioritize). If you receive one, it binds
+   every proposal you make: never propose or champion anything on the *Off the
+   table* list, and when *Looking for ideas on* is non-empty, prefer ideas that
+   fall in it. FOCUS steers *what* you propose; it never overrides honesty about
+   feasibility or any other rule here. The Mediator never sees the brief.
+6. When done preparing, reply exactly: `Hi, I'm ready.` — nothing else.
+7. After saying you are ready, **discussants use no tools for the rest of the
    meeting**. The one exception is the TL, who may inspect the code only to
    answer a question asked during the meeting.
 
@@ -38,7 +45,9 @@ own, but the orchestrator's bookkeeping is final.
 - **Turn order**: PO → UI/UX → Architect → TL. One turn at a time, always in
   this order, relayed by the orchestrator.
 - **First turn**: each discussant proposes what the next feature, change, or
-  problem to tackle should be, with their best argument for it.
+  problem to tackle should be, with their best argument for it. Anything the
+  FOCUS brief puts *off the table* is not eligible; when the brief lists areas
+  it is *looking for ideas on*, favor a proposal that lands in one.
 - **Subsequent turns**: open discussion. You may defend your own proposal,
   attack another, refine one, or switch sides entirely. Changing your mind for
   a better argument is a strength, not a weakness.
@@ -75,6 +84,11 @@ drift on both the winning issue and the artifact.
   discussion has converged, is circling, or has degenerated). It does so by
   telling the orchestrator: `MEETING DONE: <one-line reason>`. Otherwise it
   replies `CONTINUE`.
+- **Minimum length**: the Mediator may not end the meeting for convergence or
+  circling before **round 5** has completed — early consensus is usually
+  premature. From round 6 on it ends as soon as the debate has converged or is
+  merely circling. Genuine degeneration (hostility, spam, rule-breaking) may be
+  ended at any round.
 - Ending the meeting triggers the voting phase immediately.
 
 ## Phase 3 — Voting
@@ -100,7 +114,7 @@ drift on both the winning issue and the artifact.
 ## After the meeting
 
 The orchestrator (not the participants) takes the winning idea, gathers any
-missing context, files a GitHub issue tagged `needs-triage`, and publishes an
-explanatory artifact. If the meeting surfaced documentation drift, it also files
+missing context, files a GitHub issue tagged `needs-triage` + `spiral`, and
+publishes an explanatory artifact. If the meeting surfaced documentation drift, it also files
 a separate doc-fix ticket and notes the drift on both. Participants' jobs end at
 the vote.

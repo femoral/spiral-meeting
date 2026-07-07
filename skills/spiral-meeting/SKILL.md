@@ -1,6 +1,6 @@
 ---
 name: spiral-meeting
-description: Run a spiral meeting — a rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what this project should tackle next, votes on a winner, files it as a needs-triage-tagged GitHub issue, and publishes an explanatory artifact. Invoke via `/spiral-meeting` or when a scheduled routine runs it. Accepts a `dry-run` argument to skip issue creation. NEVER available to subagents — orchestrator use only.
+description: Run a spiral meeting — a rule-bound roundtable of five persona subagents (PO, UI/UX, Tech Lead, Architect, Mediator) that debates what this project should tackle next, votes on a winner, files it as a GitHub issue tagged needs-triage + spiral, and publishes an explanatory artifact. Invoke via `/spiral-meeting` or when a scheduled routine runs it. Accepts a `dry-run` argument to skip issue creation. NEVER available to subagents — orchestrator use only.
 disable-model-invocation: true
 ---
 
@@ -38,14 +38,81 @@ NOT create the GitHub issue.
    the working tree is dirty, note that the snapshot reflects HEAD, not local
    edits. If the worktree can't be created (no disk, bare repo), fall back to the
    live repo root and warn the user the state is not frozen.
-3. Collect the dedup list: `gh issue list --label needs-triage --state open --json number,title,body --limit 50`.
-   If `gh` is unavailable, there is no remote, or the label doesn't exist,
-   treat the list as empty and note that issue creation may need a fallback
-   (see the Deliverables step).
+3. Collect the dedup list: `gh issue list --label spiral --state open --json number,title,body --limit 50`.
+   The `spiral` label is permanent provenance (a human strips `needs-triage` at
+   triage but leaves `spiral`), so this remembers every still-open past proposal
+   regardless of triage state. If `gh` is unavailable, there is no remote, or the
+   label doesn't exist yet, treat the list as empty and note that issue creation
+   may need a fallback (see the Deliverables step).
 4. Keep a bookkeeping table for the whole meeting:
 
-   | Agent | Turns used (max 10) | Proposal | Vote |
-   |-------|---------------------|----------|------|
+   | Agent | Persona | Card | Turns used (max 10) | Proposal | Vote |
+   |-------|---------|------|---------------------|----------|------|
+
+   Persona and Card are assigned in the next step. Keep both **private** — never
+   copy them into a transcript delta, a mediator check, or any message a
+   participant sees. They surface only in the post-meeting artifact.
+5. **Assign personas and the Devil's Advocate card.** Give each discussant a
+   random debate temperament for this session and hand exactly one of them the
+   Devil's Advocate card. Resolve the absolute path to the `personas/` directory
+   (it sits next to this SKILL.md file). Run this in **bash** — it reads the
+   roster straight from that directory (so it adapts if personas are added or
+   removed), draws a *balanced* set of four (never all concede-prone, never all
+   diehard), and picks one card-holder:
+
+   ```bash
+   PDIR="<absolute path to the personas/ directory, resolved above>"
+   roles=(po uiux architect tl)
+
+   # Roster from the directory: id = filename stem, score = its `conviction:` value.
+   ids=(); declare -A score=()
+   for f in "$PDIR"/*.md; do
+     id=$(basename "$f" .md); [ "$id" = "README" ] && continue
+     cv=$(awk '/^conviction:/{print $2; exit}' "$f")   # field value only (ignore any inline comment)
+     ids+=("$id"); score[$id]=$cv
+   done
+   N=${#ids[@]}; K=0; for v in "${score[@]}"; do (( v>K )) && K=$v; done   # K = top of the scale
+   lo=$(( (K+2)/3 )); hi=$(( (2*K+2)/3 ))                                  # lower / upper third
+
+   randN() { if command -v shuf >/dev/null 2>&1; then shuf -i 0-$((N-1)) -n 4
+     else seq 0 $((N-1)) | awk 'BEGIN{srand()}{print rand()"\t"$0}' | sort | cut -f2 | head -4; fi; }
+
+   chosen=()
+   for attempt in $(seq 1 200); do
+     mapfile -t pick < <(randN)
+     c=(); mn=999; mx=0
+     for i in "${pick[@]}"; do id=${ids[$i]}; v=${score[$id]}; c+=("$id")
+       (( v<mn )) && mn=$v; (( v>mx )) && mx=$v; done
+     # BALANCE: >=1 low (<= lower third), >=1 high (>= upper third), spread >= 4.
+     if (( mn<=lo && mx>=hi && mx-mn>=4 )); then chosen=("${c[@]}"); break; fi
+   done
+   (( ${#chosen[@]} == 4 )) || chosen=("${ids[@]:0:4}")   # fallback (rare; only if roster too flat)
+
+   # Card holder: exactly one discussant.
+   if command -v shuf >/dev/null 2>&1; then card=$(shuf -i 0-3 -n 1); else card=$(( RANDOM % 4 )); fi
+
+   for j in 0 1 2 3; do
+     extra=""; (( j == card )) && extra="  [DEVIL'S ADVOCATE CARD]"
+     echo "${roles[$j]} -> ${chosen[$j]}  (conviction ${score[${chosen[$j]}]})${extra}"
+   done
+   ```
+
+   The mapping is `chosen[0]→PO, [1]→UI/UX, [2]→Architect, [3]→TL`; the shuffle
+   randomizes the pairing. Record each role's persona and card flag in the
+   bookkeeping table (privately). Then read each discussant's assigned
+   `personas/<id>.md` — you paste its body into that agent's spawn prompt next.
+   The Mediator gets no persona and no card. If the block fails to run (no bash,
+   no `personas/` dir), fall back to a hand-picked balanced four and one card
+   holder, and note it.
+6. **Read the author's FOCUS brief.** Look for `docs/spiral/FOCUS.md` in the
+   **live project repo root** (not the worktree — this is author steering, so read
+   its latest state even if it was edited after the last commit). If it exists,
+   read it; you paste its content into every discussant's spawn prompt next. It
+   holds two lists: **Off the table** (topics the team must not propose) and
+   **Looking for ideas on** (areas to prioritize). If the file is missing or both
+   lists are empty (`_None._`), there is no steering — note that and carry on.
+   The Mediator never receives this brief; its ignorance of the project is
+   load-bearing, and the brief is project information.
 
 ## 2. Convene — spawn all five participants
 
@@ -58,13 +125,32 @@ Each spawn prompt must contain:
 - The absolute path to `RULEBOOK.md`, with the instruction to read it first.
 - The project root path — the **frozen worktree** from pre-flight, not the live
   repo. Tell them to explore only within it; it is a fixed snapshot.
-- The dedup list ("already proposed — open needs-triage issues; pick something NEW"),
+- The dedup list ("already proposed by past spiral meetings; pick something NEW"),
   for discussants only.
+- **The FOCUS brief (discussants only)**, if `docs/spiral/FOCUS.md` was present:
+  a `## PROJECT FOCUS (author steering)` section holding its two lists verbatim.
+  Tell them it is the author's steering and binds every proposal — nothing on the
+  **Off the table** list may be proposed or championed, and when **Looking for
+  ideas on** is non-empty they prioritize ideas that fall in those areas. Omit
+  this section if there was no FOCUS brief (or both lists were empty).
+- **The assigned persona (discussants only)**: a `## YOUR ASSIGNED PERSONA (private)`
+  section holding the **body** of that discussant's `personas/<id>.md` file (drop
+  the frontmatter). Tell them it is private — adopt the temperament, never reveal
+  or name it.
+- **The Devil's Advocate card (the one holder only)**: append to that single
+  discussant's prompt, verbatim —
+  `DEVIL'S ADVOCATE CARD — GRANTED. You hold the Devil's Advocate card this
+  session. It is ACTIVE from round 1 through round 5 (the middle turn), then
+  expires. Follow the "The Devil's Advocate card" section of your instructions
+  while it is active. Keep it private.`
+  The other three discussants get no card line — their card section stays dormant.
 - The instruction to do their preparation per the rulebook and reply exactly
   `Hi, I'm ready.` — their exploration scope is defined in their own agent
   definition; don't re-specify it.
 - For the mediator: no project info at all beyond the rulebook path. Not the
-  project name, not the dedup list, nothing. Its ignorance is load-bearing.
+  project name, not the dedup list, **no FOCUS brief, no persona, no card** —
+  nothing. Its ignorance is load-bearing, and it must never learn the card
+  exists.
 
 Wait until all five have reported ready. If one fails to spawn or never reports
 ready, respawn it once; if it fails again, cancel the meeting and tell the user.
@@ -92,10 +178,24 @@ Bookkeeping rules you enforce (from the rulebook):
 - If any discussant tries to use tools mid-meeting or reports facts it could
   only know by exploring outside its scope, note it in the transcript and tell
   the mediator at the next check.
+- If there is a FOCUS brief and a discussant proposes or champions something on
+  its **Off the table** list, note it and, in that discussant's next delta,
+  remind it the topic is out of scope and ask for a different proposal. Never
+  relay the FOCUS brief (or these reminders' subject) to the mediator.
 
 **Mediator check — after every round**: send the mediator the round's
-transcript delta. `CONTINUE` → next round. `MEETING DONE: <reason>` → go to
-voting immediately. Relay any rule-violation note it makes into the transcript.
+transcript delta **and the current round number**. `CONTINUE` → next round.
+`MEETING DONE: <reason>` → go to voting immediately. Relay any rule-violation
+note it makes into the transcript.
+
+**Floor backstop (rounds 1–5).** The meeting must not end for *convergence or
+circling* before round 5 completes. If the mediator returns `MEETING DONE` with a
+convergence/circling reason after any round ≤ 5, override it to `CONTINUE`, note
+the override privately (never to the participants), and run the next round. Honor
+an early `MEETING DONE` only when its reason is genuine **degeneration**
+(hostility, spam, repeated rule-breaking). From round 6 on, honor `MEETING DONE`
+normally; round 10 always proceeds to voting. (The mediator enforces this floor
+itself — the backstop just covers a stray early call.)
 
 Keep the user informed with a short line per round (who proposed what, where
 the debate is leaning). If it's not obvious who is winning by round 9, remind
@@ -104,6 +204,12 @@ everyone that round 10 is votes.
 ## 4. Voting
 
 Triggered by round 10 or by `MEETING DONE`, whichever comes first.
+
+Because of the floor, the earliest a *convergence*-driven vote can happen is after
+round 5 — by which point the Devil's Advocate card has expired and its holder
+votes freely. The only way a vote is cast while the card is still active is a rare
+**degeneration** end before round 5; if that happens the card still binds the
+holder's vote (it backs the strongest sound proposal that is not the front-runner).
 
 1. Ask each discussant (same order) for their final turn: a vote naming one
    proposal plus a one-paragraph justification. This burns their turn.
@@ -139,8 +245,8 @@ assumption you can see the TL correcting in the transcript.
   2. File a **separate** ticket dedicated to fixing the docs — not folded into
      the winning issue; it's different work for a different owner. Title it for
      the doc fix, body listing every divergence and where the docs live. Label
-     it `needs-triage` plus `documentation` (create the `documentation` label
-     the same way as `needs-triage` if missing). Apply the same sanitize /
+     it `needs-triage` plus `documentation` plus `spiral` (create any missing
+     label the same way as `needs-triage`). Apply the same sanitize /
      create / `SPIRAL-MEETING-*.md` fallback rules as the main issue, and skip
      it under `dry-run`. First check the dedup list — if an equivalent doc-fix
      ticket is already open, don't file a duplicate; just note it.
@@ -153,8 +259,10 @@ keys, no personal information. Rewrite any transcript quote that contains them.
 
 **GitHub issue** (skip if `dry-run`):
 
-1. Ensure the label exists: `gh label create needs-triage --description "Needs triage" --color FBCA04` (ignore "already exists" errors).
-2. `gh issue create --label needs-triage` with:
+1. Ensure the labels exist (ignore "already exists" errors):
+   - `gh label create needs-triage --description "Needs triage" --color FBCA04`
+   - `gh label create spiral --description "Filed by a spiral meeting" --color 5319E7`
+2. `gh issue create --label needs-triage --label spiral` with:
    - Title: the winning proposal, phrased as an actionable item.
    - Body: what and why (2–3 paragraphs), the winning argument as made in the
      meeting, key objections raised and how they were answered, vote tally,
@@ -176,6 +284,10 @@ At the bottom of the page, append the **full meeting transcript**: every turn
 in order, attributed by role (including TL answers, mediator interventions,
 and the votes), verbatim except for the sanitization pass above. Put it in a
 collapsed/appendix section so it doesn't bury the summary.
+In the same appendix, list the session **cast**: each discussant's role → its
+assigned persona name, and which discussant held the Devil's Advocate card.
+Reveal this only here, after the vote — never during the live meeting — so a
+reader can see why the debate unfolded the way it did.
 
 **Final message to the user**: winner, vote tally, issue link (or fallback
 file), artifact link, the doc-fix ticket link if one was filed, and one line on

@@ -7,7 +7,7 @@
     {
       "name": "team-spiral-meeting",
       "source": "./",
-      "description": "Daily spiral meeting: five persona subagents debate the next thing to tackle, vote, and file a needs-triage issue plus an explanatory artifact."
+      "description": "Daily spiral meeting: five persona subagents debate the next thing to tackle, vote, and file a needs-triage + spiral issue plus an explanatory artifact."
     }
   ]
 }
